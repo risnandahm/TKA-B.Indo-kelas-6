@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi TKA Bahasa Indonesia Kelas 6 SD - CBT Online</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --primary-bg: #eff6ff;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-800);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: white;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand h1 { font-size: 1.1rem; font-weight: 700; }
+  .brand p { font-size: 0.8rem; opacity: 0.9; }
+  .timer-box {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-box.warning { background: #f59e0b; color: #fff; border-color: #fbbf24; }
+  .timer-box.danger { background: #dc2626; color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+  .container {
+    max-width: 1140px;
+    margin: 22px auto;
+    padding: 0 16px;
+  }
+
+  /* Start Screen */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    padding: 28px;
+    border: 1px solid var(--gray-200);
+  }
+  .start-screen { max-width: 620px; margin: 30px auto; }
+  .badge {
+    display: inline-block;
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .start-screen h2 { font-size: 1.55rem; margin-bottom: 10px; color: #0f172a; }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .info-item {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .info-item strong { display: block; font-size: 1.15rem; color: var(--primary); }
+  .info-item span { font-size: 0.8rem; color: var(--gray-600); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .form-group input:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+
+  /* Exam Layout */
+  .exam-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .exam-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .q-number { font-weight: 700; font-size: 1.05rem; color: var(--primary); }
+  .passage-box {
+    background: var(--gray-50);
+    border-left: 4px solid var(--primary-light);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 16px;
+    font-size: 0.96rem;
+    white-space: pre-line;
+    color: #1e293b;
+  }
+  .question-text {
+    font-weight: 600;
+    font-size: 1.04rem;
+    margin-bottom: 16px;
+    color: #0f172a;
+  }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #fff;
+  }
+  .option-item:hover { border-color: var(--primary-light); background: var(--primary-bg); }
+  .option-item.selected {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+    font-weight: 600;
+  }
+  .option-item input { margin-top: 4px; accent-color: var(--primary); transform: scale(1.15); }
+
+  .nav-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-200);
+  }
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1e3a8a; }
+  .btn-secondary { background: var(--gray-200); color: var(--gray-800); }
+  .btn-secondary:hover:not(:disabled) { background: var(--gray-300); }
+  .btn-warning { background: #f59e0b; color: #fff; }
+  .btn-warning:hover { background: #d97706; }
+  .btn-success { background: var(--success); color: #fff; width: 100%; margin-top: 14px; font-size: 0.98rem; padding: 12px; }
+  .btn-success:hover { background: #166534; }
+
+  /* Sidebar Number Grid */
+  .sidebar h3 { font-size: 0.98rem; margin-bottom: 10px; }
+  .legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    margin-bottom: 12px;
+    color: var(--gray-600);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+  .num-btn {
+    padding: 8px 0;
+    border-radius: 7px;
+    border: 1px solid var(--gray-300);
+    background: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .num-btn.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .num-btn.doubt { background: #f59e0b; color: #fff; border-color: #d97706; }
+  .num-btn.active { outline: 2.5px solid #0f172a; outline-offset: 1px; }
+
+  /* Result Screen */
+  .score-banner {
+    text-align: center;
+    padding: 28px 20px;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    border: 1px solid #bfdbfe;
+  }
+  .score-circle {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: #fff;
+    border: 6px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 14px auto;
+    box-shadow: 0 6px 18px rgba(30,64,175,0.15);
+  }
+  .score-circle .big-score { font-size: 2.2rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+  .score-circle small { font-size: 0.78rem; color: var(--gray-600); font-weight: 600; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 540px;
+    margin: 16px auto 0;
+  }
+  .stat-box {
+    background: #fff;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--gray-200);
+  }
+  .stat-box strong { display: block; font-size: 1.25rem; }
+  .review-item {
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+    background: #fff;
+  }
+  .review-item.correct { border-left: 5px solid var(--success); }
+  .review-item.wrong { border-left: 5px solid var(--danger); }
+  .tag-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .tag-correct { background: var(--success-bg); color: var(--success); }
+  .tag-wrong { background: var(--danger-bg); color: var(--danger); }
+  .explanation-box {
+    margin-top: 10px;
+    background: var(--gray-50);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>CBT TKA Bahasa Indonesia — Kelas 6 SD</h1>
+    <p id="studentDisplay">Simulasi Tes Kemampuan Akademik • 40 Soal Pilihan Ganda</p>
+  </div>
+  <div class="timer-box" id="timerBox">
+    <span>⏱️ Sisa Waktu:</span>
+    <span id="timerText">60:00</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- HALAMAN MULAI -->
+  <div class="card start-screen" id="startScreen">
+    <span class="badge">SIMULASI UJIAN BERBASIS KOMPUTER (CBT)</span>
+    <h2>TKA Bahasa Indonesia Kelas 6 SD</h2>
+    <p style="color: var(--gray-600); font-size: 0.95rem;">
+      Latihan soal mencakup pemahaman bacaan, teks laporan, eksplanasi, pidato, puisi, pantun, cerita fiksi, EYD V, kata baku, kalimat efektif, dan tanda baca.
+    </p>
+    <div class="info-grid">
+      <div class="info-item"><strong>40 Soal</strong><span>Pilihan Ganda (A–D)</span></div>
+      <div class="info-item"><strong>60 Menit</strong><span>Timer Otomatis</span></div>
+      <div class="info-item"><strong>Skor 0–100</strong><span>Hasil & Pembahasan</span></div>
+    </div>
+    <div class="form-group">
+      <label for="studentName">Nama Peserta</label>
+      <input type="text" id="studentName" placeholder="Masukkan nama lengkap siswa..." />
+    </div>
+    <div class="form-group">
+      <label for="studentClass">Kelas / Sekolah (Opsional)</label>
+      <input type="text" id="studentClass" placeholder="Contoh: VI-A / SD Negeri 01" />
+    </div>
+    <button class="btn btn-primary" style="width:100%; padding:13px; font-size:1rem; margin-top:6px;" onclick="startExam()">
+      Mulai Mengerjakan Sekarang
+    </button>
+  </div>
+
+  <!-- HALAMAN UJIAN -->
+  <div class="exam-grid hidden" id="examScreen">
+    <div class="card">
+      <div class="q-header">
+        <span class="q-number" id="qTitle">Soal Nomor 1 dari 40</span>
+        <span style="font-size:0.85rem; color:var(--gray-600);" id="answeredCount">Terjawab: 0 / 40</span>
+      </div>
+      <div class="passage-box" id="qPassage"></div>
+      <div class="question-text" id="qText"></div>
+      <div class="options-list" id="optionsContainer"></div>
+
+      <div class="nav-controls">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">← Sebelumnya</button>
+        <button class="btn btn-warning" id="doubtBtn" onclick="toggleDoubt()">🚩 Ragu-ragu</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Selanjutnya →</button>
+      </div>
+    </div>
+
+    <div class="card sidebar">
+      <h3>Navigasi Nomor Soal</h3>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--primary)"></i> Dijawab</span>
+        <span><i class="dot" style="background:#f59e0b"></i> Ragu</span>
+        <span><i class="dot" style="background:#fff; border:1px solid #cbd5e1"></i> Kosong</span>
+      </div>
+      <div class="num-grid" id="numGrid"></div>
+      <button class="btn btn-success" onclick="confirmSubmit()">Selesai & Lihat Skor</button>
+    </div>
+  </div>
+
+  <!-- HALAMAN HASIL & SKOR -->
+  <div class="card hidden" id="resultScreen">
+    <div class="score-banner">
+      <span class="badge">HASIL EVALUASI TKA BAHASA INDONESIA</span>
+      <h2 id="resStudentInfo">Peserta Ujian</h2>
+      <div class="score-circle">
+        <span class="big-score" id="finalScore">0</span>
+        <small>SKOR AKHIR</small>
+      </div>
+      <p id="gradeLabel" style="font-weight:700; font-size:1.1rem; color:#0f172a;"></p>
+      <p id="timeUsedText" style="font-size:0.86rem; color:var(--gray-600); margin-top:4px;"></p>
+
+      <div class="stats-row">
+        <div class="stat-box"><strong style="color:var(--success)" id="statCorrect">0</strong><span>Benar</span></div>
+        <div class="stat-box"><strong style="color:var(--danger)" id="statWrong">0</strong><span>Salah</span></div>
+        <div class="stat-box"><strong style="color:var(--gray-600)" id="statEmpty">0</strong><span>Kosong</span></div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="restartExam()">Ulangi Ujian</button>
+        <button class="btn btn-secondary" onclick="window.print()">Cetak / Simpan PDF Hasil</button>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:14px; font-size:1.15rem;">Kunci Jawaban & Pembahasan Lengkap</h3>
+    <div id="reviewContainer"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"no": 1, "passage": "Bacalah paragraf berikut!\nHutan bakau memiliki peran sangat penting bagi ekosistem pesisir. Akar-akar pohon bakau yang rapat mampu menahan gelombang air laut sehingga mencegah terjadinya abrasi pantai. Selain itu, hutan bakau juga menjadi habitat alami bagi berbagai jenis ikan, kepiting, dan udang untuk berkembang biak.", "question": "Ide pokok paragraf tersebut adalah ....", "options": ["A. Hutan bakau mencegah terjadinya abrasi pantai", "B. Peran penting hutan bakau bagi ekosistem pesisir", "C. Hutan bakau sebagai habitat ikan dan kepiting", "D. Akar pohon bakau sangat rapat dan kuat"], "answer": 1, "explanation": "Ide pokok terletak pada kalimat utama di awal paragraf, yaitu membahas peran penting hutan bakau bagi ekosistem pesisir. Kalimat kedua dan ketiga merupakan kalimat penjelas."}, {"no": 2, "passage": "Bacalah teks berikut!\n(1) Sampah plastik menjadi salah satu masalah lingkungan terbesar di dunia saat ini. (2) Plastik membutuhkan waktu ratusan tahun untuk dapat terurai secara alami di dalam tanah. (3) Jika dibakar, sampah plastik akan menghasilkan asap beracun yang mencemari udara. (4) Oleh karena itu, kita harus mengurangi penggunaan plastik sekali pakai dalam kehidupan sehari-hari.", "question": "Kalimat utama paragraf tersebut ditunjukkan oleh nomor ....", "options": ["A. (1)", "B. (2)", "C. (3)", "D. (4)"], "answer": 0, "explanation": "Paragraf tersebut adalah paragraf deduktif karena kalimat utamanya berada di awal paragraf, yakni kalimat (1) yang berisi pernyataan umum tentang masalah sampah plastik."}, {"no": 3, "passage": "Bacalah kutipan teks laporan hasil pengamatan berikut!\nPada hari Sabtu, 14 Maret 2026, siswa kelas VI SD Nusantara melakukan pengamatan di Kebun Raya Bogor. Di sana terdapat berbagai koleksi tumbuhan langka, salah satunya bunga bangkai (Amorphophallus titanum). Saat diamati, bunga tersebut belum mekar sempurna dan memiliki tinggi sekitar 1,5 meter.", "question": "Informasi yang sesuai dengan isi laporan pengamatan tersebut adalah ....", "options": ["A. Pengamatan dilakukan oleh seluruh siswa SD Nusantara pada hari Minggu", "B. Bunga bangkai yang diamati sudah mekar sempurna dan berbau menyengat", "C. Tinggi bunga bangkai yang diamati di Kebun Raya Bogor sekitar 1,5 meter", "D. Di Kebun Raya Bogor hanya terdapat koleksi bunga bangkai"], "answer": 2, "explanation": "Dalam teks disebutkan secara tersurat bahwa saat diamati, bunga bangkai tersebut memiliki tinggi sekitar 1,5 meter (pilihan C)."}, {"no": 4, "passage": "Bacalah teks eksplanasi berikut!\nPelangi terjadi karena proses pembiasan cahaya matahari oleh titik-titik air hujan di atmosfer. Ketika sinar matahari melewati tetesan air hujan, cahaya tersebut dibelokkan dan diuraikan menjadi spektrum warna yang berbeda-beda, mulai dari merah hingga ungu. Itulah sebabnya pelangi sering muncul setelah hujan reda saat matahari bersinar.", "question": "Mengapa pelangi dapat terbentuk di langit?", "options": ["A. Karena awan mendung menutupi sinar matahari sepenuhnya", "B. Karena cahaya matahari dibiaskan dan diuraikan oleh titik-titik air hujan", "C. Karena suhu udara di atmosfer meningkat drastis setelah hujan", "D. Karena pantulan warna pepohonan dan lautan ke arah langit"], "answer": 1, "explanation": "Berdasarkan kalimat pertama dan kedua, pelangi terjadi akibat proses pembiasan dan penguraian cahaya matahari oleh titik-titik air hujan."}, {"no": 5, "passage": "Bacalah paragraf berikut!\nSarapan pagi memberikan energi yang dibutuhkan tubuh untuk memulai aktivitas. Anak-anak yang terbiasa sarapan cenderung lebih fokus dan bersemangat saat mengikuti pelajaran di sekolah. Sebaliknya, melewatkan sarapan dapat membuat tubuh mudah lemas dan sulit berkonsentrasi.", "question": "Simpulan yang tepat dari paragraf tersebut adalah ....", "options": ["A. Sarapan pagi hanya penting bagi anak-anak yang bersekolah", "B. Melewatkan sarapan membuat siswa tidak bisa berangkat sekolah", "C. Sarapan pagi sangat bermanfaat untuk menjaga energi dan konsentrasi saat beraktivitas", "D. Makanan untuk sarapan harus mengandung karbohidrat yang tinggi"], "answer": 2, "explanation": "Simpulan mencakup keseluruhan gagasan dalam paragraf, yakni manfaat sarapan pagi bagi energi dan konsentrasi."}, {"no": 6, "passage": "Bacalah kutipan teks pidato berikut!\nTeman-teman yang saya banggakan, kebersihan lingkungan sekolah adalah tanggung jawab kita bersama. Sekolah yang bersih dan asri akan membuat kita nyaman dalam belajar. Mari kita mulai dari hal kecil, seperti membuang sampah pada tempatnya dan melaksanakan jadwal piket kelas dengan penuh tanggung jawab.", "question": "Isi ajakan dalam kutipan pidato tersebut adalah ....", "options": ["A. Mengajak teman-teman untuk mengecat dinding kelas agar tampak baru", "B. Mengajak teman-teman menjaga kebersihan sekolah dimulai dari hal kecil", "C. Meminta petugas kebersihan untuk bekerja lebih giat setiap pagi", "D. Melarang siswa membawa makanan dan minuman ke dalam kelas"], "answer": 1, "explanation": "Kalimat persuasif 'Mari kita mulai dari hal kecil, seperti membuang sampah pada tempatnya...' menunjukkan ajakan menjaga kebersihan sekolah."}, {"no": 7, "passage": "Perhatikan bagian penutup pidato berikut!\nDemikian yang dapat saya sampaikan. Apabila ada tutur kata yang kurang berkenan di hati Bapak, Ibu, dan teman-teman, saya mohon maaf yang sebesar-besarnya. [...]", "question": "Kalimat yang tepat untuk melengkapi bagian penutup pidato tersebut adalah ....", "options": ["A. Marilah kita panjatkan puji syukur ke hadirat Tuhan Yang Maha Esa.", "B. Atas perhatian Bapak, Ibu, dan teman-teman, saya ucapkan terima kasih.", "C. Pertama-tama, saya ucapkan selamat datang kepada para tamu undangan.", "D. Sekian sambutan dari saya, semoga kita semua segera pulang ke rumah."], "answer": 1, "explanation": "Setelah permohonan maaf pada penutup pidato, kalimat yang lazim dan santun adalah ucapan terima kasih atas perhatian hadirin."}, {"no": 8, "passage": "Bacalah penggalan cerita berikut!\nSetiap sore, Raka selalu menyempatkan diri membantu kakeknya menyiram tanaman di kebun belakang. Meski peluh membasahi dahinya, Raka tetap tersenyum riang. Baginya, melihat bunga-bunga bermekaran dan kakeknya tersenyum bahagia adalah kepuasan tersendiri.", "question": "Watak tokoh Raka dalam penggalan cerita tersebut adalah ....", "options": ["A. pemalas dan mudah mengeluh", "B. rajin dan berbakti kepada orang tua", "C. keras kepala dan suka pamer", "D. pemalu dan pendiam"], "answer": 1, "explanation": "Raka digambarkan rutin membantu kakeknya dengan senang hati tanpa mengeluh, menunjukkan sifat rajin dan berbakti."}, {"no": 9, "passage": "Bacalah kutipan cerpen berikut!\nLangit senja berwarna jingga keemasan ketika Lani duduk di bangku kayu tepi danau. Angin berembus sepoi-sepoi menerbangkan beberapa helai daun kering. Lani menatap riak air sambil menunggu kakaknya pulang memancing.", "question": "Latar tempat dan waktu pada kutipan cerpen tersebut adalah ....", "options": ["A. di tepi pantai pada pagi hari", "B. di halaman rumah pada siang hari", "C. di tepi danau pada sore hari", "D. di tengah hutan pada malam hari"], "answer": 2, "explanation": "Kata 'langit senja' menunjukkan waktu sore hari, sedangkan 'bangku kayu tepi danau' menunjukkan latar tempat di tepi danau."}, {"no": 10, "passage": "Bacalah cerita singkat berikut!\nDina menemukan dompet berisi sejumlah uang di halaman sekolah. Tanpa ragu, Dina segera menyerahkan dompet tersebut kepada guru piket agar diumumkan kepada pemiliknya. Pemilik dompet ternyata adalah Pak Budi, penjaga sekolah. Pak Budi sangat berterima kasih atas kejujuran Dina.", "question": "Amanat yang terkandung dalam cerita tersebut adalah ....", "options": ["A. Kita harus selalu membawa dompet ke sekolah", "B. Kejujuran akan membawa kebaikan dan kepercayaan dari orang lain", "C. Jangan menyimpan uang terlalu banyak di dalam dompet", "D. Guru piket bertugas menjaga barang-barang milik penjaga sekolah"], "answer": 1, "explanation": "Pesan moral utama dari tindakan Dina mengembalikan dompet yang ditemukannya adalah pentingnya bersikap jujur."}, {"no": 11, "passage": "Bacalah pantun berikut!\nPergi ke pasar membeli talas,\nJangan lupa membeli duku.\nJika kamu anak yang malas,\n[...]", "question": "Baris yang tepat untuk melengkapi pantun tersebut adalah ....", "options": ["A. Pasti banyak teman yang membantu.", "B. Kelak menyesal karena tak punya ilmu.", "C. Rajin-rajinlah membaca buku.", "D. Niscaya cita-cita akan tercapai."], "answer": 1, "explanation": "Pantun bersajak a-b-a-b. Baris ke-2 berakhir bunyi '-ku' (duku), maka baris ke-4 harus berima '-u/-ku' serta selaras dengan isi baris ke-3 ('Jika kamu anak yang malas, kelak menyesal karena tak punya ilmu')."}, {"no": 12, "passage": "Bacalah puisi berikut!\nPahlawan Tanpa Tanda Jasa\nDengan sabar kau bimbing langkahku\nDari tak tahu menjadi mengerti\nPeluhmu tak pernah kau hitung\nDemi masa depan anak negeri", "question": "Makna kata 'peluhmu' pada puisi tersebut melambangkan ....", "options": ["A. air mata kesedihan", "B. kerja keras dan pengorbanan", "C. kemarahan yang tertahan", "D. kekayaan yang melimpah"], "answer": 1, "explanation": "Dalam puisi tentang guru ('Pahlawan Tanpa Tanda Jasa'), kata 'peluh' (keringat) bermakna kias kerja keras dan pengorbanan."}, {"no": 13, "passage": "Bacalah dua teks berikut!\nTeks 1:\nGajah Sumatra merupakan satwa langka asli Indonesia yang dilindungi. Populasinya terus menurun akibat penyempitan habitat hutan dan perburuan liar untuk diambil gadingnya.\n\nTeks 2:\nHarimau Sumatra adalah subspesies harimau yang hanya ditemukan di Pulau Sumatra. Hewan ini terancam punah karena alih fungsi hutan menjadi perkebunan serta perburuan ilegal.", "question": "Persamaan isi kedua teks tersebut adalah ....", "options": ["A. Kedua satwa diburu untuk diambil gadingnya", "B. Kedua satwa berasal dari Pulau Kalimantan", "C. Kedua satwa terancam punah akibat kerusakan habitat dan perburuan", "D. Kedua satwa berkembang biak dengan sangat cepat di penangkaran"], "answer": 2, "explanation": "Baik Teks 1 (Gajah Sumatra) maupun Teks 2 (Harimau Sumatra) sama-sama membahas satwa Sumatra yang terancam punah karena hilangnya habitat hutan dan perburuan."}, {"no": 14, "passage": "Perhatikan petunjuk penggunaan blender berikut yang disusun secara acak!\n(1) Tekan tombol kecepatan yang diinginkan hingga bahan halus.\n(2) Masukkan potongan buah dan air ke dalam tabung blender, lalu tutup rapat.\n(3) Pastikan kabel blender sudah terhubung dengan stopkontak.\n(4) Tekan tombol 'Off' dan cabut kabel dari stopkontak setelah selesai.", "question": "Urutan petunjuk penggunaan blender yang tepat adalah ....", "options": ["A. (3) – (2) – (1) – (4)", "B. (2) – (3) – (4) – (1)", "C. (3) – (1) – (2) – (4)", "D. (2) – (1) – (3) – (4)"], "answer": 0, "explanation": "Langkah yang logis: hubungkan kabel (3) -> masukkan bahan & tutup (2) -> nyalakan tombol kecepatan (1) -> matikan & cabut kabel (4)."}, {"no": 15, "passage": "Perhatikan ilustrasi berikut!\nSinta hendak mendaftar menjadi anggota perpustakaan daerah. Ia mengisi formulir pendaftaran dengan data berikut:\nNama Lengkap : Sinta Maharani\nTempat, Tanggal Lahir : Semarang, 12 Mei 2014\nAlamat : Jalan Melati Nomor 15, Semarang\nAsal Sekolah : SD Negeri 02 Semarang", "question": "Jika pada formulir terdapat kolom 'Domisili saat ini', data yang harus diisikan Sinta adalah ....", "options": ["A. Sinta Maharani", "B. Semarang, 12 Mei 2014", "C. Jalan Melati Nomor 15, Semarang", "D. SD Negeri 02 Semarang"], "answer": 2, "explanation": "Domisili berarti tempat tinggal atau alamat saat ini, yaitu Jalan Melati Nomor 15, Semarang."}, {"no": 16, "passage": "Perhatikan cuplikan surat undangan resmi berikut!\nDengan hormat,\nSehubungan dengan akan diadakannya kegiatan Lomba Cerdas Cermat Tingkat Kecamatan, kami mengundang Bapak/Ibu Kepala Sekolah untuk hadir pada:\nhari, tanggal : Kamis, 20 Agustus 2026\nwaktu : pukul 09.00 WIB s.d. selesai\ntempat : Aula Dinas Pendidikan Kecamatan\n[...]", "question": "Kalimat efektif yang tepat untuk menutup surat undangan resmi tersebut adalah ....", "options": ["A. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.", "B. Atas perhatiannya Bapak dan Ibu sekalian, kami haturkan banyak terima kasih.", "C. Kami sangat berharap sekali Bapak/Ibu bisa datang tepat waktu ya.", "D. Demikian surat ini dibuat agar supaya Bapak/Ibu dapat hadir."], "answer": 0, "explanation": "Pilihan A menggunakan struktur kalimat efektif, baku, dan santun untuk surat dinas tanpa pemborosan kata ('-nya', 'sekalian', 'agar supaya')."}, {"no": 17, "passage": "Bacalah kalimat berikut!\nPara atlet nasional itu sedang berlatih keras untuk menghadapi turnamen internasional bulan depan.", "question": "Sinonim kata 'turnamen' pada kalimat tersebut adalah ....", "options": ["A. latihan", "B. kejuaraan", "C. perayaan", "D. pertemuan"], "answer": 1, "explanation": "Menurut KBBI, kata 'turnamen' bersinonim dengan 'kejuaraan' atau 'pertandingan'."}, {"no": 18, "passage": "Bacalah kalimat berikut!\nAir sungai di desa itu tampak sangat jernih sehingga bebatuan di dasarnya terlihat jelas.", "question": "Antonim kata 'jernih' dalam kalimat tersebut adalah ....", "options": ["A. bersih", "B. bening", "C. keruh", "D. dangkal"], "answer": 2, "explanation": "Lawan kata (antonim) dari 'jernih' adalah 'keruh'."}, {"no": 19, "passage": "Bacalah ilustrasi berikut!\nMeskipun menjadi juara pertama lomba melukis tingkat provinsi, Ardi tidak pernah menyombongkan dirinya di hadapan teman-temannya. Ia tetap ramah dan mau berbagi ilmu menggambar kepada siapa saja.", "question": "Ungkapan yang sesuai dengan sifat Ardi adalah ....", "options": ["A. tinggi hati", "B. rendah hati", "C. besar kepala", "D. ringan tangan"], "answer": 1, "explanation": "'Rendah hati' bermakna tidak sombong atau angkuh. Sebaliknya, 'tinggi hati' dan 'besar kepala' berarti sombong."}, {"no": 20, "passage": "Bacalah ilustrasi berikut!\nBeni dan Doni adalah sahabat karib yang selalu rukun. Namun, sejak terjadi kesalahpahaman saat bermain sepak bola kemarin, hubungan mereka menjadi renggang dan saling mendiamkan.", "question": "Peribahasa yang tepat untuk menggambarkan keadaan hubungan Beni dan Doni adalah ....", "options": ["A. Bagai air di daun talas", "B. Bagai pungguk merindukan bulan", "C. Retak-retak mentimun", "D. Bagai pinang dibelah dua"], "answer": 2, "explanation": "Peribahasa 'retak-retak mentimun' bermakna perselisihan ringan yang membuat hubungan menjadi renggang (belum putus sepenuhnya). 'Pinang dibelah dua' berarti sangat mirip."}, {"no": 21, "passage": "Cermatilah kalimat-kalimat berikut!\n(1) Ayah membeli obat flu di apotik dekat rumah.\n(2) Dokter memberikan nasehat agar pasien banyak beristirahat.\n(3) Praktik dokter spesialis anak itu dibuka mulai pukul 16.00 WIB.\n(4) Ibu membuat jadwal aktifitas belajar selama liburan.", "question": "Kalimat yang menggunakan kata baku dengan tepat ditunjukkan oleh nomor ....", "options": ["A. (1)", "B. (2)", "C. (3)", "D. (4)"], "answer": 2, "explanation": "Kata baku yang benar adalah 'praktik' (bukan praktek). Adapun kata tidak baku pada kalimat lain: 'apotik' seharusnya 'apotek', 'nasehat' seharusnya 'nasihat', dan 'aktifitas' seharusnya 'aktivitas'."}, {"no": 22, "passage": "Bacalah kalimat berikut!\nKemarin paman membawa oleh-oleh [...] dari Surabaya.", "question": "Penulisan kata yang tepat sesuai kaidah EYD V untuk melengkapi kalimat tersebut adalah ....", "options": ["A. Bika Ambon", "B. bika ambon", "C. Bika ambon", "D. bika Ambon"], "answer": 1, "explanation": "Berdasarkan EYD V, huruf kapital tidak dipakai sebagai huruf pertama nama jenis makanan meskipun diikuti nama daerah ('bika ambon', 'jeruk bali', 'gula jawa')."}, {"no": 23, "passage": "Perhatikan penggunaan tanda baca pada kalimat berikut!\nIbu berbelanja ke pasar membeli kebutuhan dapur [...] sayur bayam, tempe, ikan lele, dan cabai merah.", "question": "Tanda baca yang tepat untuk melengkapi bagian rumpang tersebut adalah ....", "options": ["A. tanda koma (,)", "B. tanda titik koma (;)", "C. tanda titik dua (:)", "D. tanda hubung (-)"], "answer": 2, "explanation": "Tanda titik dua (:) dipakai pada akhir suatu pernyataan lengkap yang diikuti pemerincian atau penjelasan."}, {"no": 24, "passage": "Bacalah kalimat tidak efektif berikut!\nPara hadirin sekalian dimohon untuk berdiri sejenak menyanyikan lagu Indonesia Raya.", "question": "Perbaikan kalimat tersebut agar menjadi kalimat efektif adalah ....", "options": ["A. Para hadirin dimohon untuk berdiri sejenak menyanyikan lagu Indonesia Raya.", "B. Hadirin dimohon berdiri sejenak untuk menyanyikan lagu Indonesia Raya.", "C. Semua hadirin sekalian dimohon berdiri sejenak menyanyikan lagu Indonesia Raya.", "D. Hadirin-hadirin sekalian dimohon berdiri untuk menyanyikan lagu Indonesia Raya."], "answer": 1, "explanation": "Kata 'hadirin' sudah bermakna jamak, sehingga tidak perlu didahului kata 'para' maupun diikuti kata 'sekalian'."}, {"no": 25, "passage": "Bacalah kalimat berikut!\nNadia tetap berangkat ke sekolah [...] hujan turun dengan sangat deras sejak pagi.", "question": "Kata hubung (konjungsi) yang tepat untuk melengkapi kalimat tersebut adalah ....", "options": ["A. sehingga", "B. karena", "C. meskipun", "D. apabila"], "answer": 2, "explanation": "Kalimat tersebut menunjukkan hubungan pertentangan (konsesif), sehingga konjungsi yang tepat adalah 'meskipun' atau 'walaupun'."}, {"no": 26, "passage": "Bacalah paragraf berikut!\nPemerintah kota [...] gerakan menanam seribu pohon di sepanjang bantaran sungai untuk mencegah banjir dan tanah longsor.", "question": "Kata berimbuhan yang tepat untuk melengkapi kalimat tersebut adalah ....", "options": ["A. mencanangkan", "B. dicanangkan", "C. tercanang", "D. pencanangan"], "answer": 0, "explanation": "Subjek 'Pemerintah kota' melakukan tindakan aktif terhadap objek 'gerakan menanam seribu pohon', sehingga predikat aktif transitif yang tepat adalah 'mencanangkan'."}, {"no": 27, "passage": "Bacalah kalimat berikut!\nPepohonan di tepi pantai itu menari-nari mengikuti irama angin laut yang berembus kencang.", "question": "Majas yang digunakan dalam kalimat tersebut adalah ....", "options": ["A. hiperbola", "B. personifikasi", "C. metafora", "D. simile"], "answer": 1, "explanation": "Majas personifikasi memberikan sifat atau perilaku manusia ('menari-nari') kepada benda mati atau tumbuhan ('pepohonan')."}, {"no": 28, "passage": "Perhatikan kalimat iklan layanan masyarakat berikut!\n\"Matikan lampu dan peralatan elektronik saat tidak digunakan! Hemat energi, hemat biaya, selamatkan bumi kita!\"", "question": "Tujuan utama iklan layanan masyarakat tersebut adalah ....", "options": ["A. Menawarkan lampu hemat energi dengan harga terjangkau", "B. Mengajak masyarakat untuk menghemat penggunaan listrik", "C. Memberitahukan kenaikan tarif dasar listrik bulan ini", "D. Melarang masyarakat membeli peralatan elektronik baru"], "answer": 1, "explanation": "Iklan tersebut berisi imbauan agar masyarakat mematikan lampu/alat elektronik saat tidak dipakai demi menghemat energi listrik."}, {"no": 29, "passage": "Bacalah penggalan riwayat tokoh berikut!\nKi Hajar Dewantara mendirikan Perguruan Taman Siswa pada tanggal 3 Juli 1922 di Yogyakarta. Melalui lembaga pendidikan tersebut, beliau berjuang membuka akses pendidikan bagi rakyat pribumi yang pada masa penjajahan Belanda hanya dinikmati oleh kalangan bangsawan.", "question": "Keteladanan Ki Hajar Dewantara berdasarkan kutipan teks tersebut adalah ....", "options": ["A. Berjuang memperluas hak pendidikan bagi seluruh rakyat", "B. Mengutamakan pendidikan khusus bagi kaum bangsawan", "C. Mendirikan sekolah di berbagai negara di Eropa", "D. Menolak seluruh ilmu pengetahuan modern dari Belanda"], "answer": 0, "explanation": "Teks menjelaskan perjuangan Ki Hajar Dewantara mendirikan Taman Siswa agar rakyat pribumi memperoleh kesempatan mengenyam pendidikan."}, {"no": 30, "passage": "Bacalah paragraf berikut!\n(1) Pada hari Minggu warga Desa Sukamaju melaksanakan kerja bakti membersihkan saluran air. (2) Bapak-bapak memotong rumput liar dan mengeruk lumpur di selokan. (3) Ibu-ibu menyiapkan makanan dan minuman ringan di balai desa. (4) Anak-anak pun ikut membantu menyapu daun kering yang berserakan di jalan.", "question": "Jenis paragraf tersebut adalah ....", "options": ["A. narasi", "B. persuasi", "C. argumentasi", "D. eksplanasi"], "answer": 0, "explanation": "Paragraf tersebut menceritakan rangkaian peristiwa atau kegiatan kerja bakti warga secara kronologis, sehingga termasuk paragraf narasi."}, {"no": 31, "passage": "Perhatikan kalimat-kalimat acak berikut!\n(1) Setelah matang, angkat nasi goreng dan sajikan selagi hangat.\n(2) Panaskan sedikit minyak goreng di wajan, lalu tumis bumbu halus hingga harum.\n(3) Masukkan nasi putih, kecap manis, dan garam, lalu aduk hingga merata.\n(4) Siapkan sepiring nasi putih, bawang merah, bawang putih, telur, dan kecap manis.", "question": "Susunan kalimat tersebut agar menjadi paragraf prosedur yang padu adalah ....", "options": ["A. (4) – (2) – (3) – (1)", "B. (4) – (3) – (2) – (1)", "C. (2) – (4) – (3) – (1)", "D. (2) – (3) – (4) – (1)"], "answer": 0, "explanation": "Urutan membuat nasi goreng: menyiapkan bahan (4) -> menumis bumbu (2) -> memasukkan nasi & bumbu pelengkap (3) -> mengangkat & menyajikan (1)."}, {"no": 32, "passage": "Bacalah teks berikut!\nMembaca buku secara rutin memiliki banyak manfaat bagi perkembangan otak. Kebiasaan ini dapat melatih daya konsentrasi, memperkaya kosakata, serta meningkatkan kemampuan berpikir kritis. Selain itu, membaca juga membantu mengurangi stres setelah seharian beraktivitas.", "question": "Pernyataan yang merupakan fakta atau gagasan sesuai isi teks di atas adalah ....", "options": ["A. Semua siswa wajib membaca minimal sepuluh buku setiap minggu", "B. Membaca buku dapat memperkaya kosakata dan melatih daya konsentrasi", "C. Buku digital jauh lebih bermanfaat dibandingkan buku cetak", "D. Membaca buku hanya berguna bagi anak-anak usia sekolah dasar"], "answer": 1, "explanation": "Kalimat kedua secara jelas menyebutkan bahwa membaca dapat melatih daya konsentrasi dan memperkaya kosakata."}, {"no": 33, "passage": "Perhatikan penggunaan huruf kapital pada kalimat berikut!\n(1) Kemarin Gubernur Jawa Tengah meresmikan jembatan baru di Kabupaten Brebes.\n(2) Ibu membeli Jeruk Bali dan Pisang Ambon di pasar tradisional.\n(3) Setiap hari senin siswa melaksanakan upacara bendera di halaman sekolah.\n(4) Paman berencana mendaki Gunung Slamet pada bulan Agustus mendatang.", "question": "Penggunaan huruf kapital yang tepat terdapat pada kalimat nomor ....", "options": ["A. (1) dan (2)", "B. (1) dan (4)", "C. (2) dan (3)", "D. (3) dan (4)"], "answer": 1, "explanation": "Kalimat (1) benar karena nama jabatan diikuti nama daerah ditulis kapital (Gubernur Jawa Tengah, Kabupaten Brebes). Kalimat (4) benar karena nama geografi (Gunung Slamet) dan nama bulan (Agustus) ditulis kapital. Pada (2) nama jenis buah tidak kapital; pada (3) nama hari 'Senin' harus kapital."}, {"no": 34, "passage": "Bacalah dialog drama singkat berikut!\nRina : \"Dimas, apakah kamu sudah mengumpulkan tugas kliping IPA?\"\nDimas : \"Waduh, aku lupa membawanya, Rin! Ketinggalan di meja belajarku.\"\nRina : \"Sebaiknya kamu segera melapor kepada Bu Guru sebelum jam pelajaran dimulai.\"\nDimas : \"Baik, Rin. Terima kasih atas saranmu.\"", "question": "Masalah (konflik) yang dialami Dimas dalam penggalan drama tersebut adalah ....", "options": ["A. Dimas belum mengerjakan tugas kliping IPA", "B. Dimas tertinggal tugas kliping IPA di meja belajarnya", "C. Rina memarahi Dimas karena tidak membawa buku", "D. Bu Guru menolak menerima tugas milik Dimas"], "answer": 1, "explanation": "Dalam dialognya, Dimas berkata bahwa ia lupa membawa tugasnya karena tertinggal di meja belajar."}, {"no": 35, "passage": "Bacalah teks berikut!\nEnergi surya merupakan salah satu sumber energi alternatif yang ramah lingkungan. Energi ini memanfaatkan panel surya untuk mengubah cahaya matahari menjadi energi listrik. Penggunaan panel surya sangat cocok diterapkan di Indonesia karena negara kita terletak di garis khatulistiwa sehingga mendapat sinar matahari sepanjang tahun.", "question": "Mengapa energi surya sangat potensial dikembangkan di Indonesia?", "options": ["A. Karena biaya pemasangan panel surya sangat murah dan gratis", "B. Karena Indonesia berada di garis khatulistiwa yang mendapat sinar matahari sepanjang tahun", "C. Karena Indonesia tidak memiliki sumber energi lain selain matahari", "D. Karena hujan tidak pernah turun di wilayah kepulauan Indonesia"], "answer": 1, "explanation": "Kalimat ketiga menyebutkan alasan kecocokan energi surya di Indonesia, yaitu letaknya di garis khatulistiwa sehingga mendapat sinar matahari sepanjang tahun."}, {"no": 36, "passage": "Perhatikan penulisan daftar pustaka berikut!\nData buku:\nJudul buku : Pedoman Umum Ejaan Bahasa Indonesia\nPenulis : Badan Pengembangan dan Pembinaan Bahasa\nTahun terbit : 2016\nKota terbit : Jakarta\nPenerbit : Kementerian Pendidikan dan Kebudayaan", "question": "Jika penulis buku adalah Andrea Hirata, judul buku Laskar Pelangi, tahun 2005, kota Yogyakarta, penerbit Bentang Pustaka, penulisan daftar pustaka yang benar adalah ....", "options": ["A. Hirata, Andrea. 2005. Laskar Pelangi. Yogyakarta: Bentang Pustaka.", "B. Andrea Hirata. 2005. Laskar Pelangi. Bentang Pustaka: Yogyakarta.", "C. Hirata, Andrea. Laskar Pelangi. 2005. Yogyakarta: Bentang Pustaka.", "D. Andrea, Hirata. 2005. Yogyakarta: Bentang Pustaka. Laskar Pelangi."], "answer": 0, "explanation": "Urutan penulisan daftar pustaka yang baku adalah: Nama Belakang, Nama Depan. Tahun Terbit. Judul Buku (cetak miring). Kota Terbit: Penerbit."}, {"no": 37, "passage": "Bacalah paragraf berikut!\nMusim kemarau yang berkepanjangan menyebabkan debit air di Waduk Cacaban menyusut drastis. Banyak lahan pertanian di sekitar waduk mulai mengalami kekeringan. Akibatnya, para petani terpaksa menunda masa tanam padi hingga musim hujan tiba.", "question": "Hubungan sebab akibat yang tepat berdasarkan paragraf tersebut adalah ....", "options": ["A. Para petani menunda masa tanam padi sehingga terjadi musim kemarau panjang", "B. Debit air waduk menyusut drastis karena para petani menunda masa tanam", "C. Kemarau berkepanjangan menyebabkan debit air waduk menyusut dan lahan kekeringan", "D. Musim hujan tiba lebih cepat karena debit air waduk berkurang"], "answer": 2, "explanation": "Sebab utamanya adalah musim kemarau berkepanjangan, yang mengakibatkan debit air waduk menyusut dan lahan pertanian kekeringan."}, {"no": 38, "passage": "Bacalah kalimat berikut!\n\"Wah, indah sekali pemandangan matahari terbit di puncak bukit ini[...]\"", "question": "Tanda baca yang tepat untuk mengakhiri kalimat seru tersebut adalah ....", "options": ["A. tanda tanya (?)", "B. tanda seru (!)", "C. tanda titik (.)", "D. tanda koma (,)"], "answer": 1, "explanation": "Kalimat tersebut merupakan kalimat seruan yang menyatakan kekaguman ('Wah, indah sekali...'), sehingga diakhiri dengan tanda seru (!)."}, {"no": 39, "passage": "Bacalah laporan singkat berikut!\nPada tanggal 10 November 2026, SD Harapan Bangsa mengadakan upacara peringatan Hari Pahlawan. Kegiatan diikuti oleh seluruh guru, staf tata usaha, dan siswa kelas I sampai VI. Setelah upacara selesai, acara dilanjutkan dengan lomba membaca puisi perjuangan antar-kelas.", "question": "Perbaikan penulisan kata yang dicetak tidak baku ('antar-kelas') pada paragraf tersebut adalah ....", "options": ["A. antar kelas", "B. antarkelas", "C. antar-Kelas", "D. Antarkelas"], "answer": 1, "explanation": "Bentuk terikat seperti 'antar-', 'pasca-', 'sub-', dan 'non-' ditulis serangkai dengan kata dasar yang mengikutinya ('antarkelas'), kecuali jika diikuti kata berhuruf kapital."}, {"no": 40, "passage": "Bacalah kedua pantun berikut!\nPantun 1:\nJalan-jalan ke Kota Blitar,\nJangan lupa membeli sukun.\nKalau ingin menjadi pintar,\nHarus rajin belajar dan tekun.\n\nPantun 2:\nBunga mawar bunga melati,\nHarum baunya di pagi hari.\nHormati ayah serta ibu,\nAgar hidupmu selalu diberkati.", "question": "Perbedaan pesan yang terkandung dalam kedua pantun tersebut adalah ....", "options": ["A. Pantun 1 berisi nasihat agar rajin belajar, sedangkan Pantun 2 berisi nasihat agar berbakti kepada orang tua", "B. Pantun 1 berisi ajakan berwisata ke Blitar, sedangkan Pantun 2 berisi cara merawat bunga", "C. Pantun 1 merupakan pantun jenaka, sedangkan Pantun 2 merupakan pantun teka-teki", "D. Pantun 1 menasihati agar menghormati guru, sedangkan Pantun 2 menasihati agar rajin menabung"], "answer": 0, "explanation": "Isi Pantun 1 (baris 3–4) menasihati untuk rajin belajar dan tekun agar pintar, sedangkan isi Pantun 2 menasihati untuk menghormati ayah dan ibu."}];
+
+let currentIdx = 0;
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let doubtFlags = new Array(QUESTIONS.length).fill(false);
+let totalSeconds = 60 * 60; // 1 jam = 3600 detik
+let timerInterval = null;
+let examFinished = false;
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function startExam() {
+  const nameVal = document.getElementById('studentName').value.trim() || 'Siswa Kelas 6';
+  const classVal = document.getElementById('studentClass').value.trim();
+  document.getElementById('studentDisplay').textContent = classVal ? `${nameVal} • ${classVal}` : nameVal;
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('examScreen').classList.remove('hidden');
+
+  buildNumberGrid();
+  renderQuestion(0);
+  startTimer();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    if (totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert('Waktu ujian 60 menit telah habis! Jawaban akan dikumpulkan otomatis.');
+      submitExam();
+      return;
+    }
+    totalSeconds--;
+    document.getElementById('timerText').textContent = formatTime(totalSeconds);
+    const box = document.getElementById('timerBox');
+    if (totalSeconds <= 300 && totalSeconds > 60) {
+      box.classList.add('warning');
+    } else if (totalSeconds <= 60) {
+      box.classList.remove('warning');
+      box.classList.add('danger');
+    }
+  }, 1000);
+}
+
+function buildNumberGrid() {
+  const grid = document.getElementById('numGrid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'num-btn';
+    btn.textContent = q.no;
+    btn.id = 'nav-num-' + idx;
+    btn.onclick = () => renderQuestion(idx);
+    grid.appendChild(btn);
+  });
+}
+
+function updateNumberGrid() {
+  let answered = 0;
+  QUESTIONS.forEach((_, idx) => {
+    const btn = document.getElementById('nav-num-' + idx);
+    btn.className = 'num-btn';
+    if (userAnswers[idx] !== null) {
+      answered++;
+      btn.classList.add('answered');
+    }
+    if (doubtFlags[idx]) {
+      btn.classList.add('doubt');
+    }
+    if (idx === currentIdx) {
+      btn.classList.add('active');
+    }
+  });
+  document.getElementById('answeredCount').textContent = `Terjawab: ${answered} / ${QUESTIONS.length}`;
+}
+
+function renderQuestion(idx) {
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  document.getElementById('qTitle').textContent = `Soal Nomor ${q.no} dari ${QUESTIONS.length}`;
+  document.getElementById('qPassage').textContent = q.passage;
+  document.getElementById('qText').textContent = q.question;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((optText, optIdx) => {
+    const label = document.createElement('label');
+    label.className = 'option-item' + (userAnswers[idx] === optIdx ? ' selected' : '');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'q_opt';
+    radio.checked = userAnswers[idx] === optIdx;
+    radio.onchange = () => selectOption(optIdx);
+
+    const span = document.createElement('span');
+    span.textContent = optText;
+
+    label.appendChild(radio);
+    label.appendChild(span);
+    container.appendChild(label);
+  });
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === QUESTIONS.length - 1;
+  document.getElementById('doubtBtn').textContent = doubtFlags[idx] ? '🚩 Hapus Ragu-ragu' : '🚩 Ragu-ragu';
+  updateNumberGrid();
+}
+
+function selectOption(optIdx) {
+  userAnswers[currentIdx] = optIdx;
+  renderQuestion(currentIdx);
+}
+
+function toggleDoubt() {
+  doubtFlags[currentIdx] = !doubtFlags[currentIdx];
+  renderQuestion(currentIdx);
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) renderQuestion(currentIdx - 1);
+}
+
+function nextQuestion() {
+  if (currentIdx < QUESTIONS.length - 1) renderQuestion(currentIdx + 1);
+}
+
+function confirmSubmit() {
+  const unanswered = userAnswers.filter(a => a === null).length;
+  const msg = unanswered > 0
+    ? `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengakhiri ujian dan melihat skor?`
+    : 'Semua soal sudah dijawab. Yakin ingin mengakhiri ujian dan melihat skor sekarang?';
+  if (confirm(msg)) {
+    submitExam();
+  }
+}
+
+function submitExam() {
+  if (examFinished) return;
+  examFinished = true;
+  clearInterval(timerInterval);
+
+  let correct = 0;
+  let wrong = 0;
+  let empty = 0;
+
+  QUESTIONS.forEach((q, idx) => {
+    if (userAnswers[idx] === null) {
+      empty++;
+    } else if (userAnswers[idx] === q.answer) {
+      correct++;
+    } else {
+      wrong++;
+    }
+  });
+
+  const score = (correct * 2.5);
+  const formattedScore = Number.isInteger(score) ? score : score.toFixed(1);
+
+  let predicate = '';
+  if (score >= 90) predicate = 'Predikat: Sangat Baik (Istimewa) 🌟';
+  else if (score >= 75) predicate = 'Predikat: Baik (Lulus KKM) 👍';
+  else if (score >= 60) predicate = 'Predikat: Cukup (Perlu Pemantapan) 📘';
+  else predicate = 'Predikat: Perlu Latihan Lebih Giat 💪';
+
+  const usedSec = (60 * 60) - totalSeconds;
+  const usedMin = Math.floor(usedSec / 60);
+  const remSec = usedSec % 60;
+
+  document.getElementById('resStudentInfo').textContent = document.getElementById('studentDisplay').textContent;
+  document.getElementById('finalScore').textContent = formattedScore;
+  document.getElementById('gradeLabel').textContent = predicate;
+  document.getElementById('timeUsedText').textContent = `Waktu pengerjaan: ${usedMin} menit ${remSec} detik`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statEmpty').textContent = empty;
+
+  const revContainer = document.getElementById('reviewContainer');
+  revContainer.innerHTML = '';
+
+  QUESTIONS.forEach((q, idx) => {
+    const uAns = userAnswers[idx];
+    const isCorrect = uAns === q.answer;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isCorrect ? 'correct' : 'wrong');
+
+    const userText = uAns !== null ? q.options[uAns] : 'Tidak dijawab';
+    const keyText = q.options[q.answer];
+
+    div.innerHTML = `
+      <span class="tag-status ${isCorrect ? 'tag-correct' : 'tag-wrong'}">
+        Soal #${q.no} • ${isCorrect ? 'BENAR (+2,5)' : (uAns === null ? 'TIDAK DIJAWAB (0)' : 'SALAH (0)')}
+      </span>
+      <p style="font-size:0.88rem; color:#475569; white-space:pre-line; margin-bottom:6px;">${q.passage}</p>
+      <p style="font-weight:600; margin-bottom:8px;">${q.question}</p>
+      <p style="font-size:0.9rem;">Jawaban Kamu: <strong>${userText}</strong></p>
+      <p style="font-size:0.9rem; color:var(--success);">Kunci Jawaban: <strong>${keyText}</strong></p>
+      <div class="explanation-box"><strong>Pembahasan:</strong> ${q.explanation}</div>
+    `;
+    revContainer.appendChild(div);
+  });
+
+  document.getElementById('examScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartExam() {
+  currentIdx = 0;
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  doubtFlags = new Array(QUESTIONS.length).fill(false);
+  totalSeconds = 60 * 60;
+  examFinished = false;
+  document.getElementById('timerText').textContent = '60:00';
+  document.getElementById('timerBox').className = 'timer-box';
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
